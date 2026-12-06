@@ -141,6 +141,7 @@
 				6E2D5166FC7201AF416B9EEE /* NodeMobile */,
 				63AD292223D5D3B4286140D7 /* llama */,
 				714EB0DED644A48AFAB452AC /* MLX */,
+				A1C7D3551D2C4E9B8F0A6B12 /* MLXNN */,
 			);
 			productName = PocketHost;
 			productReference = 0A0000000000000000000003 /* PocketHost.app */;
@@ -616,17 +617,9 @@
 			package = CB54E4C429832103320630A4 /* XCRemoteSwiftPackageReference "mlx-swift" */;
 			productName = MLX;
 		};
-		314AD77F2AC58BA9C7B88710 /* MLXLMTransformers */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = MLXLMTransformers;
-		};
 		63AD292223D5D3B4286140D7 /* llama */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = llama;
-		};
-		676CC0C6AEDF44C1FD07269B /* MLXLLM */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = MLXLLM;
 		};
 		6E2D5166FC7201AF416B9EEE /* NodeMobile */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -637,13 +630,10 @@
 			package = CB54E4C429832103320630A4 /* XCRemoteSwiftPackageReference "mlx-swift" */;
 			productName = MLX;
 		};
-		84FB1F1B4C701417B4FC1838 /* HuggingFace */ = {
+		A1C7D3551D2C4E9B8F0A6B12 /* MLXNN */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = HuggingFace;
-		};
-		DDD709AC4B30E0AC9EFFA168 /* Tokenizers */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = Tokenizers;
+			package = CB54E4C429832103320630A4 /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLXNN;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

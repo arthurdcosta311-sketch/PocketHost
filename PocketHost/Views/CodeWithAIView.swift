@@ -8,6 +8,7 @@
 
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 struct CodeWithAIView: View {
     @EnvironmentObject private var store: HostingStore
