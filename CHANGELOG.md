@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## 5.7
+
+- Code with AI tab (brain icon): a local coding model that runs on the phone with
+  MLX. You provide the model by its Hugging Face ID and download it yourself with
+  the Download button; nothing is downloaded until you ask. The HTML coding skill
+  is part of every session by default. Attach files from the Files app for the
+  model to change.
+- Each website the model writes gets a **Run in PocketHost** button. Its files are
+  saved to a folder in the hosted `www` folder and kept as a project tab, until you
+  delete the tab.
+- Images tab: draws pictures with a Stable Diffusion model you choose (SD Turbo,
+  SD 1.5, DreamShaper 8, SD 2.1, SDXL Turbo, SSD-1B or Segmind Vega). Each model
+  downloads only when you tap Download. Pictures are saved to the `images` folder.
+- Models are not refused for their size: a model that needs more memory than the
+  phone has is still loaded, and the app requests the increased memory limit
+  entitlement so iOS allows the larger allocation.
+
 ## 1.01
 
 - Publish to a host that serves your own domain: Netlify and Cloudflare Pages

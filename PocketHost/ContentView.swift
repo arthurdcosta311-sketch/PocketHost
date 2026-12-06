@@ -9,6 +9,7 @@ enum AppTab: Hashable {
     case home
     case files
     case browser
+    case codeWithAI
 }
 
 final class AppRouter: ObservableObject {
@@ -42,6 +43,10 @@ struct ContentView: View {
             BrowserView()
                 .tabItem { Label("Browser", systemImage: "safari") }
                 .tag(AppTab.browser)
+
+            CodeWithAIView()
+                .tabItem { Label("Code with AI", systemImage: "brain.head.profile") }
+                .tag(AppTab.codeWithAI)
         }
     }
 }
