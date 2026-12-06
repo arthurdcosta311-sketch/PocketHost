@@ -15,13 +15,11 @@ final class ImageEngine: ObservableObject {
     enum EngineError: LocalizedError {
         case unsupported
         case noOutput
-        case notDownloaded
 
         var errorDescription: String? {
             switch self {
             case .unsupported: return "This model cannot draw from a text prompt."
             case .noOutput: return "The model produced no picture."
-            case .notDownloaded: return "Download the image model first with the Download button."
             }
         }
     }
@@ -46,29 +44,26 @@ final class ImageEngine: ObservableObject {
     @Published private(set) var status = ""
     @Published private(set) var isWorking = false
 
-    /// Whether the chosen model's files are already on the phone.
+    /// Whether every file of the chosen model is already on the phone.
     func isDownloaded(_ preset: StableDiffusionConfiguration.Preset) -> Bool {
-        let id = preset.configuration.id
-        return LocalModelDownloader.isInstalled(id)
+        let configuration = preset.configuration
+        let directory = HubApi().localRepoLocation(SDRepo(id: configuration.id))
+        return configuration.files.values.allSatisfy {
+            FileManager.default.fileExists(atPath: directory.appendingPathComponent($0).path)
+        }
     }
 
-    /// Downloads the chosen model. Runs only when the user taps Download.
-    func download() async throws {
-        isWorking = true
-        defer { isWorking = false }
-        status = "Downloading the model"
-        try await preset.configuration.download()
-        status = ""
-    }
-
-    /// Draws `prompt` and saves the picture into `folder`. The model must be
-    /// downloaded first.
+    /// Draws `prompt` and saves the picture into `folder`. The model downloads
+    /// on its own the first time it is used.
     func generate(prompt: String, into folder: URL) async throws -> URL {
         isWorking = true
         defer { isWorking = false }
 
         let configuration = preset.configuration
-        guard isDownloaded(preset) else { throw EngineError.notDownloaded }
+        if !isDownloaded(preset) {
+            status = "Downloading \(Self.title(for: preset))"
+            try await configuration.download()
+        }
 
         status = "Drawing"
         let output = folder.appendingPathComponent("image-\(Int(Date().timeIntervalSince1970)).png")

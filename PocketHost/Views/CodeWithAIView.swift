@@ -13,7 +13,7 @@ struct CodeWithAIView: View {
     @EnvironmentObject private var store: HostingStore
     @EnvironmentObject private var router: AppRouter
 
-    @StateObject private var chat = LocalChatEngine()
+    @StateObject private var chat = LlamaEngine()
     @StateObject private var images = ImageEngine()
     @StateObject private var projects = AIProjectStore()
 
@@ -22,6 +22,7 @@ struct CodeWithAIView: View {
     @State private var draft = ""
     @State private var attachments: [Attachment] = []
     @State private var showingImporter = false
+    @State private var showingModelImporter = false
     @State private var selectedProjectID: UUID?
     @State private var imagePrompt = ""
     @State private var generatedImage: URL?
@@ -62,6 +63,13 @@ struct CodeWithAIView: View {
                 allowsMultipleSelection: true
             ) { result in
                 handleImport(result)
+            }
+            .fileImporter(
+                isPresented: $showingModelImporter,
+                allowedContentTypes: [UTType(filenameExtension: "gguf") ?? .data],
+                allowsMultipleSelection: false
+            ) { result in
+                handleModelImport(result)
             }
             .overlay(alignment: .bottom) { bannerView }
             .task(id: banner) {
@@ -109,18 +117,12 @@ struct CodeWithAIView: View {
         }
     }
 
-    /// The coding model is the user's choice: they type its Hugging Face ID
-    /// and download it themselves. Nothing is fetched until Download is tapped.
+    /// The coding model is the user's own file: they pick a .gguf from Files and
+    /// it runs here. Nothing is downloaded, and nothing refuses a large one.
     private var modelCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Coding model")
                 .font(.subheadline.weight(.semibold))
-
-            TextField("Hugging Face model ID, e.g. mlx-community/Qwen2.5-Coder-3B-Instruct-4bit", text: $chat.repoID)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .font(.footnote.monospaced())
-                .textFieldStyle(.roundedBorder)
 
             HStack {
                 Text(chat.statusText)
@@ -129,12 +131,12 @@ struct CodeWithAIView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Button {
-                    Task { await chat.download() }
+                    showingModelImporter = true
                 } label: {
-                    Label(chat.isInstalled ? "Downloaded" : "Download", systemImage: chat.isInstalled ? "checkmark.circle" : "arrow.down.circle")
+                    Label(chat.isLoaded ? "Loaded" : "Choose GGUF", systemImage: chat.isLoaded ? "checkmark.circle" : "brain")
                 }
                 .buttonStyle(.bordered)
-                .disabled(chat.trimmedRepoID.isEmpty || chat.isBusy || chat.isInstalled)
+                .disabled(chat.isBusy)
             }
         }
         .padding(14)
@@ -146,9 +148,10 @@ struct CodeWithAIView: View {
 
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Describe a website and the model writes its HTML, CSS and JavaScript.")
-            Text("Attach files with the paperclip to change them. A reply that writes site files gets a Run in PocketHost button.")
-            Text("Large models can need more memory than this phone has. PocketHost still runs them, and iOS may close the app if it runs out.")
+            Label("Code with AI", systemImage: "brain")
+                .font(.subheadline.weight(.semibold))
+            Text("Choose your own .gguf coding model above, then describe a website and the model writes its HTML, CSS and JavaScript.")
+            Text("Attach files with the paperclip to change them. A reply that writes site files gets a Run in PocketHost button, which saves it as a project tab.")
                 .font(.footnote)
         }
         .font(.subheadline)
@@ -296,21 +299,11 @@ struct CodeWithAIView: View {
                 }
                 .disabled(images.isWorking)
 
-                HStack {
-                    Text(images.isWorking
-                         ? images.status
-                         : (images.isDownloaded(images.preset) ? "Downloaded" : "Not downloaded yet"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button {
-                        downloadImageModel()
-                    } label: {
-                        Label("Download", systemImage: "arrow.down.circle")
-                    }
-                    .buttonStyle(.bordered)
-                    .disabled(images.isWorking || images.isDownloaded(images.preset))
-                }
+                Text(images.isWorking
+                     ? images.status
+                     : (images.isDownloaded(images.preset) ? "Model on this phone" : "Model downloads when you draw"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
 
                 TextField("Describe the picture", text: $imagePrompt, axis: .vertical)
                     .lineLimit(1...4)
@@ -333,7 +326,7 @@ struct CodeWithAIView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
 
-                Text("Models download only when you tap Download. Pictures are saved to the images folder in Files and served by PocketHost.")
+                Text("The chosen model downloads on its own the first time you draw with it. Pictures are saved to the images folder in Files and served by PocketHost.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -346,7 +339,6 @@ struct CodeWithAIView: View {
     private func send() {
         let typed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         let context = attachments.map { "File \($0.name):\n```\n\($0.text)\n```" }
-        let prompt = ([typed] + context).filter { !$0.isEmpty }.joined(separator: "\n\n")
         let shown = typed.isEmpty
             ? "Attached \(attachments.map(\.name).joined(separator: ", "))"
             : typed
@@ -357,13 +349,26 @@ struct CodeWithAIView: View {
 
         Task {
             do {
-                try await chat.ensureLoaded()
-                let reply = try await chat.reply(to: prompt)
+                guard chat.isLoaded else {
+                    banner = "Choose a .gguf coding model first."
+                    return
+                }
+                let reply = try await chat.reply(to: typed, attached: context)
                 let parsed = CodeFileParser.parse(reply)
                 lines.append(ChatLine(isUser: false, text: parsed.prose, files: parsed.files))
             } catch {
                 banner = error.localizedDescription
             }
+        }
+    }
+
+    private func handleModelImport(_ result: Result<[URL], Error>) {
+        switch result {
+        case .failure(let error):
+            banner = error.localizedDescription
+        case .success(let urls):
+            guard let url = urls.first else { return }
+            Task { await chat.adopt(url: url) }
         }
     }
 
@@ -430,16 +435,6 @@ struct CodeWithAIView: View {
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
                 generatedImage = try await images.generate(prompt: prompt, into: folder)
-            } catch {
-                banner = error.localizedDescription
-            }
-        }
-    }
-
-    private func downloadImageModel() {
-        Task {
-            do {
-                try await images.download()
             } catch {
                 banner = error.localizedDescription
             }

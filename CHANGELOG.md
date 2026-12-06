@@ -4,20 +4,23 @@
 
 ## 5.7
 
-- Code with AI tab (brain icon): a local coding model that runs on the phone with
-  MLX. You provide the model by its Hugging Face ID and download it yourself with
-  the Download button; nothing is downloaded until you ask. The HTML coding skill
-  is part of every session by default. Attach files from the Files app for the
-  model to change.
+- Code with AI tab (brain icon): a coding model that runs on the phone with
+  llama.cpp. You provide the model: pick a `.gguf` file from the Files app, it is
+  copied into the app's own storage and loaded from there. Nothing is ever
+  downloaded to your phone by PocketHost. The HTML coding skill is part of every
+  session by default, and attached files are given to the model as context.
 - Each website the model writes gets a **Run in PocketHost** button. Its files are
   saved to a folder in the hosted `www` folder and kept as a project tab, until you
   delete the tab.
 - Images tab: draws pictures with a Stable Diffusion model you choose (SD Turbo,
-  SD 1.5, DreamShaper 8, SD 2.1, SDXL Turbo, SSD-1B or Segmind Vega). Each model
-  downloads only when you tap Download. Pictures are saved to the `images` folder.
+  SD 1.5, DreamShaper 8, SD 2.1, SDXL Turbo, SSD-1B or Segmind Vega). The model
+  downloads on its own the first time you draw with it, and stays on the phone for
+  later pictures. Pictures are saved to the `images` folder.
 - Models are not refused for their size: a model that needs more memory than the
   phone has is still loaded, and the app requests the increased memory limit
   entitlement so iOS allows the larger allocation.
+- `mlx-swift` is pinned to 0.31.4, the newest release the GitHub Actions Xcode
+  can resolve, so the IPA build no longer stops at package resolution.
 
 ## 1.01
 

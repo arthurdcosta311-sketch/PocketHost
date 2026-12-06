@@ -181,6 +181,28 @@ Hosting therefore keeps answering with the screen off, until you tap **Stop
 server** or iOS ends the app. The whole thing is switchable in Settings →
 Background, along with whether the screen itself stays awake while hosting.
 
+## Code with AI and images
+
+The **Code with AI** tab (brain icon) writes websites with a coding model that
+runs on the phone itself:
+
+- **Your own model.** Pick a `.gguf` file from the Files app. It is copied into
+  the app's own storage and loaded with llama.cpp, whose iOS framework ships with
+  the app. PocketHost never downloads a coding model to your phone, and no model
+  is refused for its size.
+- **The HTML skill** is part of every session, so the model answers with complete
+  `index.html`, stylesheet and script files, and attached files are given to it as
+  context.
+- **Run in PocketHost** saves a reply's files into a folder in `www` and keeps it
+  as a project tab until you delete it.
+- **Images** draws with the Stable Diffusion model you choose (SD Turbo, SD 1.5,
+  DreamShaper 8, SD 2.1, SDXL Turbo, SSD-1B, Segmind Vega). The chosen model
+  downloads on its own the first time you draw with it, and pictures are saved to
+  `www/images`.
+
+The llama.cpp framework is built for the iPhone (arm64) only, so the app builds
+and runs on a device: the simulator has no slice to link against.
+
 ## Releases
 
 Every push builds an unsigned IPA on GitHub Actions and refreshes a rolling
@@ -258,3 +280,5 @@ interactive still needs a real client.
       Server/       HTTP parsing, responses, MIME types, folder listings, network info
       Models/       File store, hosting store, browser model, sample site
       Views/        Server, Files, editor, browser and settings screens
+      AI/           Code-with-AI engine, project tabs, Stable Diffusion
+      Utils/        API keys in the keychain
