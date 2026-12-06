@@ -5,10 +5,11 @@
 ## 5.7
 
 - Code with AI tab (brain icon): a coding model that runs on the phone with
-  llama.cpp. You provide the model: pick a `.gguf` file from the Files app, it is
-  copied into the app's own storage and loaded from there. Nothing is ever
-  downloaded to your phone by PocketHost. The HTML coding skill is part of every
-  session by default, and attached files are given to the model as context.
+  llama.cpp, built for the iPhone. You provide the model: pick a `.gguf` file from
+  the Files app, it is copied into the app's own storage and loaded from there.
+  Nothing is ever downloaded to your phone by PocketHost. The HTML coding skill is
+  part of every session by default, and attached files are given to the model as
+  context.
 - Each website the model writes gets a **Run in PocketHost** button. Its files are
   saved to a folder in the hosted `www` folder and kept as a project tab, until you
   delete the tab.
