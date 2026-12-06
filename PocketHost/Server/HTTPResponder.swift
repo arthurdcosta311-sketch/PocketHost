@@ -74,6 +74,19 @@ struct HTTPResponder {
             )
         }
 
+        // The Scratch player is part of the app, so a project runs without
+        // anything being fetched from the internet.
+        if request.method == "GET" || request.method == "HEAD",
+           let scratch = ScratchPlayer.response(
+               path: request.path,
+               forHead: request.method == "HEAD",
+               pageCache: Self.cacheControl(mimeType: "text/html", onDevice: cachesOnDevice),
+               scriptCache: Self.cacheControl(mimeType: "application/javascript", onDevice: cachesOnDevice),
+               cors: cors
+           ) {
+            return scratch
+        }
+
         if request.method == "OPTIONS" {
             var headers: [String: String] = [
                 "Allow": request.path == WebCrypto.endpointPath ? "GET, HEAD, POST, OPTIONS" : "GET, HEAD, OPTIONS",

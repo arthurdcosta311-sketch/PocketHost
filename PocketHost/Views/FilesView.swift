@@ -289,6 +289,11 @@ struct DirectoryListView: View {
 
     @ViewBuilder
     private func contextMenu(_ entry: FileStore.Entry) -> some View {
+        if entry.fileExtension == "sb3" {
+            Button { runInScratch(entry) } label: {
+                Label("Run in Scratch", systemImage: "play.rectangle")
+            }
+        }
         Button { openInBrowser(entry) } label: {
             Label("Open in browser", systemImage: "safari")
         }
@@ -387,10 +392,38 @@ struct DirectoryListView: View {
     }
 
     private func open(_ entry: FileStore.Entry) {
+        if entry.fileExtension == "sb3" {
+            runInScratch(entry)
+            return
+        }
         if entry.isEditable {
             presentation = .editor(entry)
         } else {
             presentation = .preview(entry)
+        }
+    }
+
+    /// Unpacks a Scratch 3 project into the hosted folder and opens the
+    /// player the app serves, which runs it.
+    private func runInScratch(_ entry: FileStore.Entry) {
+        guard store.isRunning else {
+            banner = "Start the server to run a Scratch project."
+            return
+        }
+
+        do {
+            let folder = try store.files.importScratchProject(at: entry.url)
+            store.refreshStats()
+            reload()
+
+            guard let address = ScratchProject.address(for: folder, in: store.files, port: store.port) else {
+                banner = "The project was unpacked but could not be opened."
+                return
+            }
+
+            router.openInBrowser(address)
+        } catch {
+            banner = error.localizedDescription
         }
     }
 
@@ -472,6 +505,7 @@ struct DirectoryListView: View {
         case "mp3", "wav", "m4a", "ogg", "flac", "opus": return "waveform"
         case "pdf": return "doc.richtext.fill"
         case "zip", "gz", "tar": return "archivebox.fill"
+        case "sb3": return "play.rectangle.fill"
         case "glb", "gltf", "obj": return "cube.fill"
         case "woff", "woff2", "ttf", "otf": return "textformat"
         case "md", "markdown", "txt", "log": return "text.alignleft"
@@ -504,6 +538,7 @@ struct DirectoryListView: View {
         case "mp4", "mov", "m4v", "webm", "mkv", "avi": return .teal
         case "mp3", "wav", "m4a", "ogg", "flac", "opus": return .mint
         case "zip", "gz", "tar": return .brown
+        case "sb3": return .orange
         default: return .gray
         }
     }

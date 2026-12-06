@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		612274F8551A0A5B4AF7A849 /* llama in Frameworks */ = {isa = PBXBuildFile; productRef = 63AD292223D5D3B4286140D7 /* llama */; };
 		B7687E88A6361BFC81EE48FE /* NodeMobile in Frameworks */ = {isa = PBXBuildFile; productRef = 6E2D5166FC7201AF416B9EEE /* NodeMobile */; };
 /* End PBXBuildFile section */
 
@@ -32,8 +31,6 @@
 		0A0000000000000000000003 /* PocketHost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PocketHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A0000000000000000000023 /* PocketHostTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PocketHostTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A0000000000000000000033 /* PocketHostUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PocketHostUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		2DE440CF760FF269854AE569 /* llama */ = {isa = PBXFileReference; lastKnownFileType = folder; name = llama; path = LlamaRuntime; sourceTree = "<group>"; };
-		AB08D18CD5E5A958A44BA452 /* PocketHost.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = PocketHost.entitlements; path = PocketHost/PocketHost.entitlements; sourceTree = "<group>"; };
 		EEF1457030B24E2BDE2F6DF6 /* NodeMobile */ = {isa = PBXFileReference; lastKnownFileType = folder; name = NodeMobile; path = NodeMobileRuntime; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -74,7 +71,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				B7687E88A6361BFC81EE48FE /* NodeMobile in Frameworks */,
-				612274F8551A0A5B4AF7A849 /* llama in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -103,8 +99,6 @@
 				0A0000000000000000000035 /* PocketHostUITests */,
 				0A0000000000000000000004 /* Products */,
 				EEF1457030B24E2BDE2F6DF6 /* NodeMobile */,
-				AB08D18CD5E5A958A44BA452 /* PocketHost.entitlements */,
-				2DE440CF760FF269854AE569 /* llama */,
 			);
 			sourceTree = "<group>";
 		};
@@ -139,9 +133,6 @@
 			name = PocketHost;
 			packageProductDependencies = (
 				6E2D5166FC7201AF416B9EEE /* NodeMobile */,
-				63AD292223D5D3B4286140D7 /* llama */,
-				714EB0DED644A48AFAB452AC /* MLX */,
-				A1C7D3551D2C4E9B8F0A6B12 /* MLXNN */,
 			);
 			productName = PocketHost;
 			productReference = 0A0000000000000000000003 /* PocketHost.app */;
@@ -225,9 +216,6 @@
 			);
 			mainGroup = 0A0000000000000000000002;
 			minimizedProjectReferenceProxies = 1;
-			packageReferences = (
-				CB54E4C429832103320630A4 /* XCRemoteSwiftPackageReference "mlx-swift" */,
-			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 0A0000000000000000000004 /* Products */;
 			projectDirPath = "";
@@ -426,7 +414,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = PocketHost/PocketHost.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
@@ -460,7 +447,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = PocketHost/PocketHost.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
@@ -600,40 +586,10 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		CB54E4C429832103320630A4 /* XCRemoteSwiftPackageReference "mlx-swift" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ml-explore/mlx-swift";
-			requirement = {
-				kind = exactVersion;
-				version = 0.31.4;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
 /* Begin XCSwiftPackageProductDependency section */
-		17117E5F16E7AD3D25091CDD /* MLX */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = CB54E4C429832103320630A4 /* XCRemoteSwiftPackageReference "mlx-swift" */;
-			productName = MLX;
-		};
-		63AD292223D5D3B4286140D7 /* llama */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = llama;
-		};
 		6E2D5166FC7201AF416B9EEE /* NodeMobile */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = NodeMobile;
-		};
-		714EB0DED644A48AFAB452AC /* MLX */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = CB54E4C429832103320630A4 /* XCRemoteSwiftPackageReference "mlx-swift" */;
-			productName = MLX;
-		};
-		A1C7D3551D2C4E9B8F0A6B12 /* MLXNN */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = CB54E4C429832103320630A4 /* XCRemoteSwiftPackageReference "mlx-swift" */;
-			productName = MLXNN;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

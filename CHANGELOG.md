@@ -4,24 +4,16 @@
 
 ## 5.7
 
-- Code with AI tab (brain icon): a coding model that runs on the phone with
-  llama.cpp, built for the iPhone. You provide the model: pick a `.gguf` file from
-  the Files app, it is copied into the app's own storage and loaded from there.
-  Nothing is ever downloaded to your phone by PocketHost. The HTML coding skill is
-  part of every session by default, and attached files are given to the model as
-  context.
-- Each website the model writes gets a **Run in PocketHost** button. Its files are
-  saved to a folder in the hosted `www` folder and kept as a project tab, until you
-  delete the tab.
-- Images tab: draws pictures with a Stable Diffusion model you choose (SD Turbo,
-  SD 1.5, DreamShaper 8, SD 2.1, SDXL Turbo, SSD-1B or Segmind Vega). The model
-  downloads on its own the first time you draw with it, and stays on the phone for
-  later pictures. Pictures are saved to the `images` folder.
-- Models are not refused for their size: a model that needs more memory than the
-  phone has is still loaded, and the app requests the increased memory limit
-  entitlement so iOS allows the larger allocation.
-- `mlx-swift` is pinned to 0.31.4, the newest release the GitHub Actions Xcode
-  can resolve, so the IPA build no longer stops at package resolution.
+- Scratch 3 projects (`.sb3`) run in PocketHost. Tapping a `.sb3` in the Files
+  tab, or choosing **Run in Scratch** in its menu, unpacks the project into a
+  folder under `www/scratch` and opens the player in the browser: stage, sprites,
+  costumes, sounds, the green flag, key presses, clicks and broadcasts.
+- The player is part of the app and served at `/.pockethost/scratch/`, so it needs
+  no network and no computer. It runs the event, control, motion, looks, sound,
+  sensing, operator, variable, list and custom-block blocks; clones are not made
+  yet.
+- `.sb3` files are served with their own content type, so a project downloads
+  from the server as the file it is.
 
 ## 1.01
 

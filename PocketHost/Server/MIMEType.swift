@@ -117,6 +117,7 @@ enum MIMEType {
         ("otf", "font/otf"),
         ("eot", "application/vnd.ms-fontobject"),
         ("zip", "application/zip"),
+        ("sb3", "application/x.scratch.sb3"),
         ("gz", "application/gzip"),
         ("tar", "application/x-tar"),
         ("glb", "model/gltf-binary"),

@@ -411,6 +411,30 @@ final class FileStore: ObservableObject {
         return 1
     }
 
+    /// Unpacks a Scratch 3 project (`.sb3`) into a folder under `scratch/`
+    /// and returns that folder, which the player then runs. A project takes
+    /// its folder over from the last time it was unpacked, so running it
+    /// again does not fill the hosted folder with copies.
+    @discardableResult
+    func importScratchProject(at source: URL) throws -> URL {
+        let parent = root.appendingPathComponent(ScratchProject.folderName, isDirectory: true)
+        try? FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
+
+        let name = sanitize(source.deletingPathExtension().lastPathComponent)
+        let folder = parent.appendingPathComponent(name.isEmpty ? "project" : name, isDirectory: true)
+        try? FileManager.default.removeItem(at: folder)
+
+        let count = try ZipArchive.extract(source, into: folder)
+        let manifest = folder.appendingPathComponent("project.json")
+        guard count > 0, FileManager.default.fileExists(atPath: manifest.path) else {
+            try? FileManager.default.removeItem(at: folder)
+            throw ScratchProjectError.notAProject
+        }
+
+        bump()
+        return folder
+    }
+
     // MARK: - Seeding
 
     @discardableResult
