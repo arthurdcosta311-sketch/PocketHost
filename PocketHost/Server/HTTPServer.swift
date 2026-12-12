@@ -487,7 +487,11 @@ final class HTTPConnection {
         }
         self.pending = nil
 
-        if let request = pending.request {
+        // Requests the server makes possible for itself — the live reload poll
+        // that runs once a second in every open page — are answered but kept
+        // out of the request log, which is for what clients asked for.
+        if let request = pending.request,
+           pending.response.headers["X-PocketHost-Internal"] == nil {
             let origin: RequestOrigin = request.headers["x-pockethost-device-run"] != nil ? .device : .remote
             let control = pending.response.headers["Cache-Control"]?.lowercased() ?? ""
             let storesOnDevice = pending.response.status == .ok && control.contains("max-age=")

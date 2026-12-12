@@ -74,6 +74,17 @@ struct HTTPResponder {
             )
         }
 
+        // Live reload: the script a page polls with and the revision it reads.
+        // Both are answered here, so a page never leaves this phone for them.
+        if request.method == "GET" || request.method == "HEAD" {
+            if request.path == LiveReload.scriptPath {
+                return LiveReload.scriptResponse(forHead: request.method == "HEAD", cors: cors)
+            }
+            if request.path == LiveReload.revisionPath {
+                return LiveReload.revisionResponse(forHead: request.method == "HEAD", cors: cors)
+            }
+        }
+
         // The Scratch player is part of the app, so a project runs without
         // anything being fetched from the internet.
         if request.method == "GET" || request.method == "HEAD",
@@ -257,6 +268,10 @@ struct HTTPResponder {
            let raw = try? Data(contentsOf: url),
            let source = String(data: raw, encoding: .utf8) {
             var html = DisplayHints.injected(into: source)
+
+            // Live reload goes in last, so a page reloads itself as soon as an
+            // edit lands, whether the device is the one editing or not.
+            html = LiveReload.injected(into: html)
 
             if let prepared = RuntimePreloader.shared.preparedDocument(
                 html: html,
@@ -455,7 +470,7 @@ struct HTTPResponder {
 
     /// Bumped whenever what this server sends for a document stops matching the
     /// file on disk, so every cached copy is fetched again after the change.
-    static let representationRevision = "r2"
+    static let representationRevision = "r3"
 
     /// Pages always revalidate, so an edit shows up on the next load. Every
     /// other file is kept by the device that fetched it: a repeat navigation

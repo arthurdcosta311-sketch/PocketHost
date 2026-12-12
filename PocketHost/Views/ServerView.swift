@@ -33,6 +33,9 @@ struct ServerView: View {
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("PocketHost")
+            .task {
+                store.nodeRuntime.refreshScripts(root: store.files.root)
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingSettings = true } label: {
@@ -206,6 +209,51 @@ struct ServerView: View {
                 )
                 .accessibilityLabel("Node.js project entry file")
 
+            if !store.nodeRuntime.scripts.isEmpty {
+                HStack(spacing: 10) {
+                    Menu {
+                        ForEach(store.nodeRuntime.scripts, id: \.self) { name in
+                            Button {
+                                store.nodeRuntime.scriptName = name
+                            } label: {
+                                if store.nodeRuntime.scriptName == name {
+                                    Label("npm run \(name)", systemImage: "checkmark")
+                                } else {
+                                    Text("npm run \(name)")
+                                }
+                            }
+                        }
+
+                        if store.nodeRuntime.scriptName != nil {
+                            Divider()
+                            Button("Use the entry file instead") {
+                                store.nodeRuntime.scriptName = nil
+                            }
+                        }
+                    } label: {
+                        Label(scriptLabel, systemImage: "terminal")
+                            .font(.footnote.weight(.semibold))
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .disabled(store.nodeRuntime.state == .running || store.nodeRuntime.isInstalling)
+
+                    if store.nodeRuntime.scriptName != nil {
+                        Text("starts from package.json")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer(minLength: 0)
+                }
+            }
+
+            Toggle(isOn: $store.nodeRuntime.watchProject) {
+                Text("Restart when a file changes")
+                    .font(.footnote)
+            }
+            .accessibilityLabel("Restart the Node project when a file under www changes")
+
             if hasNodeManifest {
                 HStack(spacing: 10) {
                     Button {
@@ -234,6 +282,18 @@ struct ServerView: View {
 
                     Spacer(minLength: 0)
                 }
+            }
+
+            if !hasNodeManifest && !hasNodeEntryFile {
+                Button {
+                    store.nodeRuntime.createStarterProject(at: store.files.root)
+                } label: {
+                    Label("Create a starter project", systemImage: "wand.and.stars")
+                        .font(.footnote.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(store.nodeRuntime.state == .running || store.nodeRuntime.isInstalling)
             }
 
             if let installMessage = store.nodeRuntime.install.message, !installMessage.isEmpty {
@@ -319,7 +379,7 @@ struct ServerView: View {
                 )
             }
 
-            Text("Dependencies install from package.json automatically before the project starts. NodeMobile starts V8 without JIT, and iOS restricts child-process spawning, so shell install scripts and native addons are reported instead of run.")
+            Text("Dependencies install from package.json automatically before the project starts. A .env file in the hosted folder sets process.env before the project runs, and a package.json script can be started instead of the entry file as long as its command is node <file>. NodeMobile starts V8 without JIT, and iOS restricts child-process spawning, so shell install scripts and native addons are reported instead of run.")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -335,6 +395,19 @@ struct ServerView: View {
         FileManager.default.fileExists(
             atPath: store.files.root.appendingPathComponent("package.json").path
         )
+    }
+
+    private var hasNodeEntryFile: Bool {
+        let name = store.nodeRuntime.entrypoint.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return false }
+        return FileManager.default.fileExists(
+            atPath: store.files.root.appendingPathComponent(name).path
+        )
+    }
+
+    private var scriptLabel: String {
+        guard let script = store.nodeRuntime.scriptName else { return "Run a script" }
+        return "npm run \(script)"
     }
 
     private var nodeStateColor: Color {

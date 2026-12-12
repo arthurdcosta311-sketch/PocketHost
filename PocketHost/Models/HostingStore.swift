@@ -136,6 +136,15 @@ final class HostingStore: ObservableObject {
         }
     }
 
+    /// Reload the pages a device has open as soon as a file under www changes,
+    /// so an edit shows up without tapping reload.
+    @Published var liveReload: Bool {
+        didSet {
+            persist()
+            applyLiveReloadPolicy()
+        }
+    }
+
     @Published private(set) var deviceRunCount = 0
     @Published private(set) var lastDeviceRun: Date?
     @Published private(set) var prefetchSummaries: [RuntimePreloader.Summary] = []
@@ -175,6 +184,7 @@ final class HostingStore: ObservableObject {
         static let keepScreenAwake = "pockethost.keepScreenAwake"
         static let deviceRunner = "pockethost.deviceRunner"
         static let prefetchRuntimes = "pockethost.prefetchRuntimes"
+        static let liveReload = "pockethost.liveReload"
         static let cachesOnDevice = "pockethost.cacheOnDevice"
         static let globalAccess = "pockethost.globalAccess"
         static let publishRepo = "pockethost.publishRepo"
@@ -202,6 +212,7 @@ final class HostingStore: ObservableObject {
         self.keepScreenAwake = defaults.object(forKey: Keys.keepScreenAwake) as? Bool ?? true
         self.deviceRunnerEnabled = defaults.object(forKey: Keys.deviceRunner) as? Bool ?? true
         self.prefetchRuntimes = defaults.object(forKey: Keys.prefetchRuntimes) as? Bool ?? true
+        self.liveReload = defaults.object(forKey: Keys.liveReload) as? Bool ?? false
         self.cachesOnDevice = defaults.object(forKey: Keys.cachesOnDevice) as? Bool ?? true
         self.globalAccess = defaults.object(forKey: Keys.globalAccess) as? Bool ?? false
         self.publishRepo = defaults.string(forKey: Keys.publishRepo) ?? "pockethost-site"
@@ -267,6 +278,8 @@ final class HostingStore: ObservableObject {
         }
 
         RuntimePreloader.shared.isEnabled = prefetchRuntimes
+        LiveReload.isEnabled = liveReload
+        ServerWatcher.shared.configure(root: files.root)
         RuntimePreloader.shared.onPreload = { [weak self] summary in
             guard let self else { return }
             self.prefetchSummaries.insert(summary, at: 0)
@@ -415,6 +428,7 @@ final class HostingStore: ObservableObject {
             applyScreenPolicy()
             applyRunnerPolicy()
             applyGlobalPolicy()
+            applyLiveReloadPolicy()
 
         case .stopped:
             isStarting = false
@@ -476,6 +490,13 @@ final class HostingStore: ObservableObject {
         } else {
             runner.stop()
         }
+    }
+
+    /// A page only reloads itself while the listener that answers its polls is
+    /// up, so the watcher follows the server's own life cycle.
+    private func applyLiveReloadPolicy() {
+        LiveReload.isEnabled = liveReload
+        ServerWatcher.shared.configure(root: files.root)
     }
 
     /// A port mapping only means something while the listener is up.
@@ -602,6 +623,7 @@ final class HostingStore: ObservableObject {
         defaults.set(keepScreenAwake, forKey: Keys.keepScreenAwake)
         defaults.set(deviceRunnerEnabled, forKey: Keys.deviceRunner)
         defaults.set(prefetchRuntimes, forKey: Keys.prefetchRuntimes)
+        defaults.set(liveReload, forKey: Keys.liveReload)
         defaults.set(cachesOnDevice, forKey: Keys.cachesOnDevice)
         defaults.set(globalAccess, forKey: Keys.globalAccess)
         defaults.set(publishRepo, forKey: Keys.publishRepo)

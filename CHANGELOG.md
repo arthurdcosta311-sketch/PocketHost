@@ -1,5 +1,35 @@
 # Changelog
 
+## 5.8
+
+- **Live reload.** A page the server hands out can reload itself the moment a
+  file under www changes. The page carries a small script that asks this server
+  once a second for the folder's revision — how many files it holds, how many
+  bytes and the newest modification — and reloads when that changes. It is a
+  switch of its own in Settings → Runtimes, the polls are answered by the phone
+  and kept out of the request log, and a folder with a lot in it is fingerprinted
+  once for every page asking rather than once per page.
+- **Node: `npm run`.** A project can be started from one of the scripts in its
+  `package.json` instead of an entry file. The Node card lists them; picking one
+  starts the project the way `npm run <name>` would, as long as the script's
+  command is `node <file>`, and says which command it is when it is not.
+- **Node: `.env`.** A `.env` (and `.env.local`) in the hosted folder is read
+  before the project starts, so keys and settings are in `process.env` with no
+  dependency on a computer. Quoted values keep their spaces, `#` starts a
+  comment, and the port the app reserved still wins.
+- **Node: restart on change.** With the new switch on, the project restarts by
+  itself when a file under www changes; `node_modules`, `.git` and installed
+  packages are ignored, and the watcher stands down for a few seconds after a
+  restart of its own so it does not chase its own tail.
+- **Node: a starter project.** One tap writes a `package.json` and a small
+  dependency-free `server.js` — static files, `/api/time`, `/api/echo`, `PORT`
+  from the app — into a hosted folder that has no Node project yet.
+- **Node: the engine survives a failure.** An uncaught exception or an
+  unhandled rejection in a project is written to the log instead of taking the
+  embedded runtime, and every other project, down with it.
+- Pages get a new representation revision (`r3`), so a cached page is fetched
+  again and starts carrying the live reload script.
+
 ## Unreleased
 
 ## 5.7

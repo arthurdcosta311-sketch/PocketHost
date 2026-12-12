@@ -47,6 +47,12 @@ else on the network — and it ships with a full browser to look at the result.
   iPhone. PocketHost provides Node.js Mobile 18.20.4 and installs the project's
   npm dependencies on the phone before it starts; its iOS V8 build has JIT
   disabled, and iOS still controls memory, background execution and process APIs.
+  A project can be started from its entry file or from one of its `package.json`
+  scripts, reads a `.env` into `process.env`, and restarts itself when a file
+  changes.
+- **Live reload**: with it turned on, a page the server hands out reloads itself
+  as soon as anything under www changes, so an edit shows up on the device that
+  has the page open without tapping reload.
 - **A real browser engine**: WKWebView renders the hosted pages with
   JIT-compiled JavaScript, WebGL 2 on the GPU, WebAssembly, Web Workers and
   OffscreenCanvas. Its layer is set up for extended dynamic range, and served
@@ -131,6 +137,44 @@ package into `package.json` — `dependencies` by default, `devDependencies` whe
 asked — then installs it, the way `npm install <spec>` does. A spec can carry a
 version or range (`ms@2.1.3`, `express@^4`), and a bare name takes the latest
 release.
+
+Three more things make a project workable from the phone alone:
+
+- **`npm run`.** The Node card lists the scripts in the project's
+  `package.json`, and picking one starts the project the way `npm run <name>`
+  would. A script is honoured when its command is `node <file>`; anything else —
+  a shell pipeline, a bundler — is reported with the command it found, since iOS
+  does not allow spawning one.
+- **`.env`.** A `.env` or `.env.local` in the hosted folder is read before the
+  project starts and its values go into `process.env`, so keys and settings do
+  not have to live in the code. Quoted values keep their spaces, `#` starts a
+  comment, and `PORT` still comes from the app, because that is the port it
+  reserved.
+- **Restart on change.** With that switch on, the project restarts by itself
+  when a file under www changes. Installed packages, `.git` and the app's own
+  endpoints are skipped, and the watcher stands down for a few seconds after a
+  restart so it does not chase its own tail.
+
+**Create a starter project** writes a `package.json` and a small
+dependency-free `server.js` into a hosted folder that has none — static files,
+`/api/time` and `/api/echo` — so there is something to run and edit immediately.
+A project that throws no longer takes the engine with it: an uncaught exception
+or an unhandled rejection is written to the log and the runtime stays up.
+
+## Live reload
+
+Editing a page on a phone and then finding the tab you have open on a laptop is
+the sort of loop that makes you stop editing. Settings → **Live reload pages**
+closes it: every page the server hands out carries a small script that asks this
+server once a second whether anything under www changed, and reloads itself when
+it did.
+
+The folder is fingerprinted by file count, size and modification date rather
+than watched file by file, so a change is noticed within a second whether it was
+made in the Files tab, dropped in from the Files app, or written by the hosted
+Node project itself, and a big folder costs one scan for every page asking
+rather than one per page. The polls are answered by the phone itself, kept out
+of the request log, and the feature is off until you turn it on.
 
 The runtime is Node.js Mobile 18.20.4 and is a single embedded engine per app
 process. Its iOS V8 build starts with JIT disabled, and iOS does not permit general
